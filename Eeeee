@@ -1,0 +1,54 @@
+-- GUI Script for Prison Life
+-- Features: ESP, Aimbot, Auto-Farm (MP5/Remington)
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+
+local Frame = Instance.new("Frame", ScreenGui)
+Frame.Size = UDim2.new(0, 200, 0, 150)
+Frame.Position = UDim2.new(0.5, -100, 0.5, -75)
+Frame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+
+local Title = Instance.new("TextLabel", Frame)
+Title.Text = "Prison Life Pro"
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.TextColor3 = Color3.new(1, 1, 1)
+
+local Button = Instance.new("TextButton", Frame)
+Button.Text = "Get MP5 & Remington"
+Button.Size = UDim2.new(1, -10, 0, 40)
+Button.Position = UDim2.new(0, 5, 0, 40)
+
+Button.MouseButton1Click:Connect(function()
+    local items = workspace:FindFirstChild("Prison_ITEMS")
+    if items then
+        for _, name in pairs({"MP5", "Remington 870"}) do
+            local tool = items:FindFirstChild(name)
+            if tool and tool:FindFirstChild("GiveItem") then
+                tool.GiveItem:FireServer()
+            end
+        end
+    end
+end)
+
+-- ESP & Aimbot Logic
+RunService.RenderStepped:Connect(function()
+    for _, player in pairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("Head") then
+            -- Team Checker
+            if player.TeamColor ~= LocalPlayer.TeamColor then
+                -- Basic ESP Placeholder
+                local pos, onScreen = Camera:WorldToViewportPoint(player.Character.Head.Position)
+                if onScreen then
+                    -- Aimbot Input Trigger
+                    if UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then
+                        Camera.CFrame = CFrame.new(Camera.CFrame.Position, player.Character.Head.Position)
+                    end
+                end
+            end
+        end
+    end
+end)
